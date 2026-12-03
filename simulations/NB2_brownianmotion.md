@@ -88,11 +88,48 @@ Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlij
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
+#Solution 1
+
+#V_molecuul = V/N
+#N/V = p/(k_B*T)
+#V_molecuul = (kB*T)/p
+#L_ribbe = V_molecuul^(1/3)
+
+p = 10**6 #pa
+k_B = 1.380649 * 10**(-23) #J/K
+T = 293 #K
+V_molecuul = (k_B*T)/p
+L_ribbe = V_molecuul**(1/3)
+
+print("De lengte van de ribbe van de kubus is: %.1e m" % L_ribbe)
+```
+
+```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
+#Solution 2
+
+#1/2(mv^2) = (f/2)*k_B*T
+#v = ((f*k_B*T)/m)**(1/2)
+
+f = 2               #aantal dimensies
+T = 293             #kamertemp in kelvin
+M = 28.97e-3       # molaire massa in kg/mol (lucht)
+N_A = 6.02214076e23  # getal van Avogadro in mol^-1
+m = M / N_A        # massa van één molecuul in kg
+k_B = 1.380649e-23  # J/K
+
+v = ((f*k_B*T)/m)**0.5
+
+print("De gemiddelde snelheid van een luchtmolecuul is %.1e" % v)
+```
+
+```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume in m
 N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
-RADIUS = 0.3                   # Straal van moleculen
+V_0 = 1                        # Startsnelheid van deeltjes in m/s
+RADIUS = 0.3                   # Straal van moleculen in m
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+
+#DT is gekozen op zo'n manier dat in 1 DT de max verplaatsing van een molecuul 0.1 keer de radius van het molecuul is. Hierdoor is er altijd overlap bij een botsting.
 ```
 
 ### Particle class
@@ -183,7 +220,8 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 ```
 
 ```{solution} ex-recap-5
-Jouw antwoord hier...
+$v_x$ is een willekeurig getal tussen $-V_0$ en $V_0$, doortat $v_y$ gebaseerd is op $v_x$ door: $$v_y = \pm \sqrt{V_0^2 - v_x^2}$$ zorgt het ervoor dat de snelheid altijd $v_0$ is. De richting is alleen verschillend.
+Het midden van de box zit op oorsprong. Daardoor is de maximale afstand van de oorsprong waar de deeltjes zich kunnen bevinden de helft van de lengte van de box, min de straal van het deeltje.
 ### YOUR CODE HERE ###
 ```
 
@@ -209,7 +247,7 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```
 
 ```{solution} ex-recap-6
-Jouw antwoord hier...
+Als er een collision gebeurt telt de functie handle_collions als het ware vanaf 0 totdat hij bij het botsende deeltje is. Daarna telt hij vanaf één hoger naar het volgende deeltje. Als hij bij de ander is voert hij de botsing uit. Hij voert de collision dus maar één keer uit omdat het ene deeltje altijd een hogere waarde heefgt dan de ander. Hierdoor botst hij ook nooit met zichzelf.
 ### YOUR CODE HERE ###
 ```
 
